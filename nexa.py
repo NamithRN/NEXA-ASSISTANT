@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 import requests
 import json
@@ -6,7 +8,7 @@ import time
 # ==========================================
 # CONFIGURATION & PAGE SETUP
 # ==========================================
-DEFAULT_API_KEY = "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"
+DEFAULT_API_KEY = os.getenv("NVIDIA_API_KEY", "")  # paste your key in the sidebar, or set this env var
 DEV_GITHUB = "https://github.com/NamithRN"
 
 st.set_page_config(
@@ -118,7 +120,7 @@ with st.sidebar:
     st.markdown("### 🎛️ NEXA Control Panel")
     
     with st.expander("🔑 API Configuration"):
-        user_key = st.text_input("Nvidia/Custom API Key", value=st.session_state.api_key, type="password")
+        user_key = st.text_input("Nvidia/Custom API Key", value=st.session_state.api_key, type="password", placeholder="nvapi-...")
         if user_key != st.session_state.api_key:
             st.session_state.api_key = user_key
             st.toast("API Key updated!", icon="⚡")
@@ -190,6 +192,14 @@ for msg in st.session_state.messages:
 # ==========================================
 def query_nexa(messages_history):
     """Fallback-safe API connector supporting OpenAI-compatible endpoints"""
+    if not st.session_state.api_key:
+        return (
+            "🔑 **NEXA needs an API key first.** Open **🔑 API Configuration** in the "
+            "sidebar and paste your NVIDIA key (it starts with `nvapi-`).\n\n"
+            "Get one free at [build.nvidia.com](https://build.nvidia.com/) — "
+            "then ask again."
+        )
+
     headers = {
         "Authorization": f"Bearer {st.session_state.api_key}",
         "Content-Type": "application/json"
